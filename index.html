@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💥 RAGE CAGE RANDOMIZER 💥</title>
+    <style>
+        :root {
+            --bg-color: #0d0116;
+            --panel-bg: #1b002c;
+            --accent-color: #ff0055;
+            --secondary-accent: #00ffcc;
+            --eskalation-color: #ffcc00;
+            --text-color: #ffffff;
+            --table-bg: #32005a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            background-image: radial-gradient(#2c004d 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        header {
+            margin-bottom: 20px;
+            text-align: center;
+            transform: rotate(-1deg);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px var(--accent-color), 3px 3px 0px var(--secondary-accent);
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.03); filter: hue-rotate(10deg); }
+        }
+
+        .container {
+            display: flex;
+            flex-direction: row;
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            background-color: var(--panel-bg);
+            padding: 25px;
+            border-radius: 0px;
+            border: 4px solid var(--accent-color);
+            box-shadow: 10px 10px 0px rgba(255, 0, 85, 0.3);
+            width: 340px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transform: rotate(1deg);
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            color: var(--secondary-accent);
+            letter-spacing: 1px;
+        }
+
+        select, input[type="text"] {
+            padding: 12px;
+            border: 2px solid var(--secondary-accent);
+            background-color: #000;
+            color: #fff;
+            font-size: 1.1rem;
+            outline: none;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        .player-input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .player-input-row input {
+            flex-grow: 1;
+        }
+
+        .btn {
+            padding: 12px 15px;
+            border: 3px solid #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+        }
+
+        .btn-add {
+            background-color: #00ff55;
+            color: black;
+        }
+        .btn-add:hover { background-color: #fff; box-shadow: 0 0 15px #00ff55; }
+
+        .btn-remove {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 5px 12px;
+        }
+
+        .btn-shuffle {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 18px;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            margin-top: 10px;
+            box-shadow: 5px 5px 0px #fff;
+            border: 3px solid #fff;
+        }
+        .btn-shuffle:hover {
+            background-color: #fff;
+            color: var(--accent-color);
+            box-shadow: 5px 5px 0px var(--accent-color);
+        }
+
+        .btn-speak {
+            background-color: var(--eskalation-color);
+            color: #000;
+            padding: 15px;
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+            box-shadow: 5px 5px 0px var(--secondary-accent);
+            border: 3px solid #000;
+        }
+        .btn-speak:hover {
+            background-color: #fff;
+            box-shadow: 5px 5px 0px var(--eskalation-color);
+        }
+        .btn-speak:disabled {
+            background-color: #333;
+            color: #777;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none !important;
+        }
+
+        .btn:active {
+            transform: translate(3px, 3px);
+        }
+
+        .player-list-container {
+            max-height: 220px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        /* Table Visualization Area */
+        .stage-panel {
+            background-color: #000;
+            border: 4px dashed var(--secondary-accent);
+            flex-grow: 1;
+            min-width: 350px;
+            max-width: 700px;
+            height: 600px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .game-table {
+            background-color: var(--table-bg);
+            border: 6px double var(--accent-color);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: absolute;
+            box-shadow: 0 0 30px rgba(255, 0, 85, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-table.circle { width: 300px; height: 300px; border-radius: 50%; }
+        .game-table.rectangle { width: 440px; height: 240px; }
+
+        .table-label {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--secondary-accent);
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            user-select: none;
+            text-shadow: 0 0 10px var(--secondary-accent);
+        }
+
+        /* Dynamic Players */
+        .player-token {
+            position: absolute;
+            width: 85px;
+            height: 85px;
+            background: #000;
+            color: #fff;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 0.75rem;
+            text-align: center;
+            padding: 5px;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.6);
+            transition: all 0.4s ease;
+            z-index: 10;
+            word-break: break-word;
+            border: 3px solid var(--secondary-accent);
+        }
+
+        .nickname-display {
+            font-size: 0.6rem;
+            color: var(--eskalation-color);
+            margin-top: 3px;
+            font-family: monospace;
+            text-transform: uppercase;
+        }
+
+        /* --- ESKALATION MODE ANIMATIONS --- */
+        body.eskalation-bg {
+            animation: strobe 0.1s infinite;
+        }
+
+        .shuffling .player-token {
+            animation: ultra-shake 0.15s infinite alternate;
+        }
+
+        .shuffling #gameTable {
+            animation: table-spin 0.3s infinite linear;
+        }
+
+        @keyframes strobe {
+            0% { background-color: #3b0000; }
+            50% { background-color: #002b3b; }
+            100% { background-color: #0d0116; }
+        }
+
+        @keyframes ultra-shake {
+            0% { transform: translate(5px, 5px) rotate(5deg) scale(1.2); filter: invert(1); }
+            100% { transform: translate(-5px, -5px) rotate(-5deg) scale(0.9); }
+        }
+
+        @keyframes table-spin {
+            0% { transform: scale(1.1) rotate(0deg); border-color: var(--secondary-accent); }
+            100% { transform: scale(1.1) rotate(360deg); border-color: var(--accent-color); }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--accent-color); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>💥 Rage Cage Randomizer 💥</h1>
+    </header>
+
+    <div class="container">
+        <!-- Setup & Controls -->
+        <div class="controls-panel">
+            <div class="setting-group">
+                <label for="tableShape">Table Setup</label>
+                <select id="tableShape" onchange="updateTable()">
+                    <option value="circle">Circular Arena</option>
+                    <option value="rectangle" selected>The Death Rect</option>
+                </select>
+            </div>
+
+            <div class="setting-group">
+                <label>Victims</label>
+                <div id="playerInputs" class="player-list-container">
+                    <!-- Default inputs injected here -->
+                </div>
+                <button class="btn btn-add" onclick="addPlayerInput()">+ Add Victim</button>
+            </div>
+
+            <button class="btn btn-shuffle" onclick="shufflePlayers()">🔥 ESKALATION 🔥</button>
+            <button class="btn btn-speak" id="speakBtn" onclick="readOrder()">🗣️ Sauf-Befehl Ansagen</button>
+        </div>
+
+        <!-- Room/Visual Area -->
+        <div class="stage-panel" id="stage">
+            <div id="gameTable" class="game-table rectangle">
+                <div class="table-label">RAGE CAGE</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let defaultNames = ["Paul", "Markus", "Philipp", "Anna", "Lukas"];
+        
+        const nicknames = [
+            "der Hund", "der Zerstörer", "die Schnapsdrossel", "das Elend", 
+            "die Kotzmaschine", "der Trichterbaron", "Glashoch-Gerd", "Promille-Peter",
+            "die Resteschlampe", "der Becher-Bauer", "Kampftrinker", "der Kneipenschreck",
+            "Bier-Staubsauger", "die Alko-Leiche", "der Pechvogel", "Ex-und-Hopp",
+            "der Totalausfall", "Saufziege", "Koma-Kollege", "der Becherdieb"
+        ];
+
+        let assignedNicknames = {};
+
+        window.onload = function() {
+            defaultNames.forEach(name => addPlayerInput(name));
+            assignAllRandomNicknames();
+            renderRoom();
+            
+            // Critical fix for Apple/Safari: Wake up Speech engine on first background click if locked
+            document.body.addEventListener('touchstart', function() {
+                window.speechSynthesis.pause();
+                window.speechSynthesis.resume();
+            }, { once: true });
+        };
+
+        function addPlayerInput(value = "") {
+            const container = document.getElementById('playerInputs');
+            const row = document.createElement('div');
+            row.className = 'player-input-row';
+            
+            row.innerHTML = `
+                <input type="text" class="player-name-input" value="${value}" placeholder="Name" oninput="handleInputLive()">
+                <button class="btn btn-remove" onclick="removePlayerInput(this)">X</button>
+            `;
+            
+            container.appendChild(row);
+            if(value === "") assignAllRandomNicknames();
+            renderRoom();
+        }
+
+        function removePlayerInput(button) {
+            button.parentElement.remove();
+            renderRoom();
+        }
+
+        function handleInputLive() {
+            assignAllRandomNicknames();
+            renderRoom();
+        }
+
+        function updateTable() {
+            const shape = document.getElementById('tableShape').value;
+            const table = document.getElementById('gameTable');
+            table.className = `game-table ${shape}`;
+            renderRoom();
+        }
+
+        function getPlayerNames() {
+            const inputs = document.querySelectorAll('.player-name-input');
+            let names = [];
+            inputs.forEach(input => {
+                let val = input.value.trim();
+                if(val !== "") names.push(val);
+            });
+            return names;
+        }
+
+        function assignAllRandomNicknames() {
+            const names = getPlayerNames();
+            names.forEach(name => {
+                if (!assignedNicknames[name]) {
+                    const randomNick = nicknames[Math.floor(Math.random() * nicknames.length)];
+                    assignedNicknames[name] = randomNick;
+                }
+            });
+        }
+
+        function renderRoom() {
+            const names = getPlayerNames();
+            const stage = document.getElementById('stage');
+            const shape = document.getElementById('tableShape').value;
+
+            document.querySelectorAll('.player-token').forEach(el => el.remove());
+            if (names.length === 0) return;
+
+            const centerX = stage.offsetWidth / 2;
+            const centerY = stage.offsetHeight / 2;
+
+            names.forEach((name, index) => {
+                const token = document.createElement('div');
+                token.className = 'player-token';
+                
+                const nick = assignedNicknames[name] || "Säufer";
+                token.innerHTML = `<div>${name}</div><div class="nickname-display">${nick}</div>`;
+                stage.appendChild(token);
+
+                let x = 0, y = 0;
+
+                if (shape === 'circle') {
+                    const radius = 185; 
+                    const angle = (index / names.length) * 2 * Math.PI;
+                    x = centerX + radius * Math.cos(angle) - 42; 
+                    y = centerY + radius * Math.sin(angle) - 42;
+                } else {
+                    const rectWidth = 450, rectHeight = 260; 
+                    const totalPerimeter = (rectWidth * 2) + (rectHeight * 2);
+                    const step = totalPerimeter / names.length;
+                    const distance = index * step;
+
+                    if (distance < rectWidth) {
+                        x = (centerX - rectWidth / 2) + distance; y = centerY - rectHeight / 2;
+                    } else if (distance < rectWidth + rectHeight) {
+                        x = centerX + rectWidth / 2; y = (centerY - rectHeight / 2) + (distance - rectWidth);
+                    } else if (distance < (rectWidth * 2) + rectHeight) {
+                        x = (centerX + rectWidth / 2) - (distance - rectWidth - rectHeight); y = centerY + rectHeight / 2;
+                    } else {
+                        x = centerX - rectWidth / 2; y = (centerY + rectHeight / 2) - (distance - (rectWidth * 2) - rectHeight);
+                    }
+                    x -= 42; y -= 42;
+                }
+                token.style.left = `${x}px`;
+                token.style.top = `${y}px`;
+            });
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function shufflePlayers() {
+            window.speechSynthesis.cancel();
+            const stage = document.getElementById('stage');
+            const body = document.body;
+            const inputs = document.querySelectorAll('.player-name-input');
+            
+            let currentNames = [];
+            inputs.forEach(input => currentNames.push(input.value));
+
+            if(currentNames.filter(n => n.trim() !== "").length <= 1) return;
+
+            stage.classList.add('shuffling');
+            body.classList.add('eskalation-bg');
+            assignedNicknames = {};
+
+            setTimeout(() => {
+                const shuffled = shuffleArray([...currentNames]);
+                inputs.forEach((input, index) => {
+                    input.value = shuffled[index];
+                });
+
+                assignAllRandomNicknames();
+                renderRoom();
+                stage.classList.remove('shuffling');
+                body.classList.remove('eskalation-bg');
+            }, 1200);
+        }
+
+        // Optimized specifically for Apple iOS WebKit Speech Synthesis limits
+        function readOrder() {
+            const names = getPlayerNames();
+            if (names.length === 0) return;
+
+            let phrase = "Zuerst, " + names[0] + " " + (assignedNicknames[names[0]] || "");
+            for (let i = 1; i < names.length; i++) {
+                phrase += ", dann " + names[i] + " " + (assignedNicknames[names[i]] || "");
+            }
+            phrase += ". Fröhliches saufen!";
+
+            // Always reset audio channel cleanly
+            window.speechSynthesis.cancel();
+
+            // Create utterance inside the direct scope of the user tap event
+            const utterance = new SpeechSynthesisUtterance(phrase);
+            
+            // Set language configuration first
+            utterance.lang = 'de-DE';
+
+            const voices = window.speechSynthesis.getVoices();
+            const deVoice = voices.find(voice => voice.lang.startsWith('de') || voice.lang.includes('DE'));
+            if (deVoice) {
+                utterance.voice = deVoice;
+            }
+
+            // High compatibility deep pitch configs for mobile safari
+            utterance.pitch = 0.5;  
+            utterance.rate = 0.82;  
+
+            const speakBtn = document.getElementById('speakBtn');
+            speakBtn.disabled = true;
+            speakBtn.innerText = "🚨 Verkündung läuft...";
+
+            utterance.onend = () => { speakBtn.disabled = false; speakBtn.innerText = "🗣️ Sauf-Befehl Ansagen"; };
+            utterance.onerror = () => { speakBtn.disabled = false; speakBtn.innerText = "🗣️ Sauf-Befehl Ansagen"; };
+
+            // Direct execution call
+            window.speechSynthesis.speak(utterance);
+        }
+
+        if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = () => {};
+        }
+        window.onresize = renderRoom;
+    </script>
+</body>
+</html>
